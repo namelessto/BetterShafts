@@ -1,0 +1,20 @@
+{
+    "config.section.regular-mines": "Regular Mines",
+    "config.section.skull-cavern": "Skull Cavern",
+
+    "config.min-floor.name": "Minimum Floor",
+    "config.min-floor.tooltip": "The lowest floor in this area where a shaft can appear instead of a ladder.",
+    "config.max-floor.name": "Maximum Floor",
+    "config.max-floor.tooltip": "The highest floor in this area where a shaft can appear instead of a ladder. Also caps how far down a shaft can drop you here.",
+    "config.spawn-chance.name": "Spawn Chance",
+    "config.spawn-chance.tooltip": "Chance that a ladder-down opportunity becomes a shaft instead of a normal ladder. Vanilla Skull Cavern uses 0.2 (20%).",
+
+    "config.min-skip.name": "Minimum Floors Skipped",
+    "config.min-skip.tooltip": "The fewest floors a shaft will drop you. Vanilla uses 3.",
+    "config.max-skip.name": "Maximum Floors Skipped",
+    "config.max-skip.tooltip": "The most floors a shaft will drop you (before the double-skip roll below). Vanilla uses 8.",
+    "config.double-skip-chance.name": "Long Fall Chance",
+    "config.double-skip-chance.tooltip": "Chance the skip distance is roughly doubled for an extra-long fall. Vanilla uses 0.1 (10%).",
+    "config.fall-damage.name": "Fall Damage Per Floor",
+    "config.fall-damage.tooltip": "HP lost per floor skipped when jumping down a shaft (never fatal). Vanilla uses 3."
+}
