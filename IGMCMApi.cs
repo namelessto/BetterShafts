@@ -11,6 +11,29 @@ public interface IGMCMApi
         Func<string> text,
         Func<string>? tooltip = null);
 
+    void AddPage(
+        IManifest mod,
+        string pageId,
+        Func<string>? pageTitle = null);
+
+    void AddParagraph(
+        IManifest mod,
+        Func<string> text);
+
+    void AddPageLink(
+        IManifest mod,
+        string pageId,
+        Func<string> text,
+        Func<string>? tooltip = null);
+
+    void AddBoolOption(
+        IManifest mod,
+        Func<bool> getValue,
+        Action<bool> setValue,
+        Func<string> name,
+        Func<string>? tooltip = null,
+        string? fieldId = null);
+
     void AddNumberOption(
         IManifest mod,
         Func<int> getValue,

@@ -9,6 +9,9 @@
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
     <PackageReference Include="Lib.Harmony" Version="2.3.3" />
+    <!-- Compile-time only: the game/SMAPI already ships this exact version in smapi-internal at
+         runtime, so it's excluded from the build output to avoid shipping a duplicate copy. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <ItemGroup>

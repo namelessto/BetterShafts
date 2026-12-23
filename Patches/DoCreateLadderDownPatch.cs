@@ -18,24 +18,29 @@ namespace BetterShafts.Patches;
 // only mine_desert.png has the actual hole graphic there). So a Regular Mines shaft was
 // previously being written correctly but rendering as nothing.
 //
-// Fix: outside Skull Cavern, draw shafts from a small custom tilesheet (assets/shaft.png — mostly
-// transparent, with just the shaft graphic placed at index 174, the same grid slot it occupies in
-// mine_desert.png) registered on the map at runtime, still drawn at index 174 so MineShaft.checkAction
-// (which switches on the raw tile index regardless of tilesheet) still recognizes it as a shaft.
-// Skull Cavern and the ladder (non-shaft) case are untouched, since both already draw correctly
-// from the vanilla tileset.
+// Fix: outside Skull Cavern, draw shafts from a small custom tilesheet (assets/shaft.png — just
+// the 16x16 hole graphic, registered as a dedicated 1x1 tile sheet, recolored to match the
+// floor's own tileset — see ShaftTileSheets) on the map at runtime, drawn at index 0 on that sheet. CheckActionShaftPatch reads the raw tile
+// back off the map to recognize it as a shaft, so it's kept in sync with the tilesheet/index used
+// here. Skull Cavern's own drawing is untouched (vanilla tileset, index 174). The shaft drawing
+// itself lives in ShaftTiles, which also redraws and removes shafts.
+//
+// ladderHasSpawned: set only by the ladder branch, exactly like vanilla — never for a shaft, in
+// any biome. A Regular Mines shaft can appear before the floor's ladder (RockShaftPatch reveals it
+// from a rock), and vanilla's stone-break roll only creates the ladder while this flag is false,
+// so setting it for a shaft would stop the floor from ever getting its ladder.
 [HarmonyPatch(typeof(MineShaft), "doCreateLadderDown")]
 internal static class DoCreateLadderDownPatch
 {
-    internal static IModHelper Helper = null!;
     internal static IMonitor Monitor = null!;
-
-    private const int SkullCavernArea = 121;
-    private const string ShaftTileSheetId = "z_BetterShafts.ShaftTile";
+    internal static ModConfig Config = null!;
 
     [HarmonyPrefix]
     private static bool Prefix(MineShaft __instance, Point point, bool shaft)
     {
+        if (!Config.Enabled)
+            return true;
+
         try
         {
             __instance.updateMap();
@@ -45,20 +50,7 @@ internal static class DoCreateLadderDownPatch
 
             if (shaft)
             {
-                bool isSkullCavern = __instance.getMineArea() == SkullCavernArea;
-                if (isSkullCavern)
-                {
-                    buildingsLayer.Tiles[x, y] = new StaticTile(buildingsLayer, __instance.map.TileSheets[0], BlendMode.Alpha, 174);
-                }
-                else
-                {
-                    TileSheet shaftTileSheet = GetOrAddShaftTileSheet(__instance);
-                    buildingsLayer.Tiles[x, y] = new StaticTile(buildingsLayer, shaftTileSheet, BlendMode.Alpha, 174);
-                }
-
-                Monitor.Log(
-                    $"[DoCreateLadderDown] ({x},{y}) area={__instance.getMineArea()}: drew shaft using {(isSkullCavern ? "vanilla mine_desert tileset" : "custom BetterShafts tileset")}",
-                    LogLevel.Debug);
+                ShaftTiles.Draw(__instance, point);
             }
             else
             {
@@ -78,18 +70,5 @@ internal static class DoCreateLadderDownPatch
             Monitor.Log($"[DoCreateLadderDown] Prefix threw — falling back to vanilla so the player isn't stuck: {ex}", LogLevel.Error);
             return true; // let the original vanilla method run instead
         }
-    }
-
-    private static TileSheet GetOrAddShaftTileSheet(MineShaft mine)
-    {
-        TileSheet? existing = mine.map.GetTileSheet(ShaftTileSheetId);
-        if (existing != null)
-            return existing;
-
-        string imageSource = Helper.ModContent.GetInternalAssetName("assets/shaft.png").BaseName;
-        var tileSheet = new TileSheet(ShaftTileSheetId, mine.map, imageSource, new Size(16, 11), new Size(16, 16));
-        mine.map.AddTileSheet(tileSheet);
-        Game1.mapDisplayDevice.LoadTileSheet(tileSheet);
-        return tileSheet;
     }
 }
