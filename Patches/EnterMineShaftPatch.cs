@@ -37,6 +37,9 @@ internal static class EnterMineShaftPatch
     // Vanilla enterMineShaft: `if (mineLevel < 220 && mineLevel + levelsDown > 220)`.
     private const int SkullCavernProtectedFloor = 220;
 
+    // Vanilla enterMineShaft: `currentTemporaryInvincibilityDuration = 700`.
+    private const int VanillaFallInvincibilityMs = 700;
+
     [HarmonyPrefix]
     private static bool Prefix(MineShaft __instance)
     {
@@ -103,7 +106,15 @@ internal static class EnterMineShaftPatch
             Game1.player.CanMove = false;
             Game1.player.jump();
 
-            if (Utility.GetDayOfPassiveFestival("DesertFestival") > 0 && Game1.IsMasterGame)
+            // Vanilla: nothing can hurt the player for the first 700 ms of the fall.
+            Game1.player.temporarilyInvincible = true;
+            Game1.player.temporaryInvincibilityTimer = 0;
+            Game1.player.flashDuringThisTemporaryInvincibility = false;
+            Game1.player.currentTemporaryInvincibilityDuration = VanillaFallInvincibilityMs;
+
+            // The egg rating is Skull Cavern's own score. Vanilla needs no area check here because it only
+            // has shafts there; without one, Regular Mines falls would earn festival prizes.
+            if (inSkullCavern && Utility.GetDayOfPassiveFestival("DesertFestival") > 0 && Game1.IsMasterGame)
             {
                 int fallLevel = levelsDown + __instance.mineLevel;
                 if (fallLevel > deepestLevel && fallLevel / 5 > __instance.mineLevel / 5)

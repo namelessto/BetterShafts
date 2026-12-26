@@ -1,7 +1,7 @@
 {
   "Name": "Better Shafts",
   "Author": "NamelessTo",
-  "Version": "0.1.0",
+  "Version": "1.0.0",
   "Description": "Adds Skull Cavern-style collapsing shafts to the regular mines, with configurable spawn chance, skip distance, fall damage, and checkpoints per biome.",
   "UniqueID": "NamelessTo.BetterShafts",
   "EntryDll": "BetterShafts.dll",
